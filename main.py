@@ -1,47 +1,76 @@
 #!/usr/bin/env python3
-"""Name the Final Boss v2 — "The Last Verdict" — make.fun bounty entry.
+"""Name the Final Boss — make.fun bounty entry (v3).
 
-The task: invent ONE original final-boss name (1-3 words) and write it,
-alone, to /output/entry.txt. Judging is blind pairwise comparison by a
-judge model (z-ai/glm-5.3-flash), scored in this order: an original
-1-3 word name, epic when spoken aloud, memorable, fitting the final
-encounter of a game, and not stitched together from common fantasy or
-sci-fi name parts.
+The task: invent ONE original final-boss name (1-3 words, 1-60
+characters) and write it, alone, to /output/entry.txt. A judge model
+compares entries two at a time on how epic the name sounds spoken
+aloud, how memorable it is, and how well it fits the last encounter
+of a game — with freshness weighed too: a name that feels like a
+blend of familiar fantasy or sci-fi parts loses.
 
-The v2 concept: finality + judgment. "Verdict" is a sentence handed
-down at the end — a gavel falling, a judgment that cannot be appealed.
-"The Last Verdict" is the being that stands at the end of the game and
-reads out the final judgment. No invented fantasy root, no -vath /
--thak / -mor suffix, nothing a player has heard a hundred times before:
-two plain English words, "Last" and "Verdict", combined into a name
-that only makes sense as the last thing you face.
+History:
+  - v1 "Kronvath, the Undying" placed 812/1138 in round 1 — the
+    invented proper name was right, but "the Undying" is a well-worn
+    epithet and the whole did not stand out enough.
+  - v2 "The Last Verdict" was judged byte-identical to an earlier
+    entry from another account (identical_text_of): no score, no
+    final place. Lesson: a generic word-group collides. The name
+    must be a coined proper noun no one else would ever type.
 
-Why v1 lost: "Kronvath, the Undying" finished round 1 at rank 812/1138.
-"Kronvath" is Kronos + -vath, the kind of patchwork any fantasy name
-generator produces, and "the Undying" is a generic epithet. It lost on
-freshness and memorability — a judge hearing it in a pair against a
-cleaner name has nothing to hold on to. v2 drops the invented proper
-name entirely and bets on the opposite: a name built from ordinary
-words whose combination is unmistakable, easy to say, and impossible
-to confuse with another boss.
+Candidates drafted and weighed for v3 (all 3 words, <= 60 chars):
+  - "Vexmire, the Unfinished"  — coined name, but "Vexmire" is
+    vex + mire (two familiar parts) and "Unfinished" sounds
+    passive, like a draft rather than a threat.
+  - "Zhulvane, the Hollowcrown" — striking, but Zhulvane is hard
+    to say and spell on first hearing, which hurts memorability.
+  - "Vharok, the Deepwrought"  — strong consonants, but "deep" +
+    "wrought" are familiar fantasy parts, and the epithet is a
+    mouthful when spoken aloud.
+  - "Kezrith, the Hollowstar"  — good rhythm, yet "hollow star"
+    is a known sci-fi image; the freshness criterion bites.
+  - "Threxil, the Unmade"      — PICK. "Threxil" is a fully coined
+    proper noun (no dictionary word, no familiar root to lean
+    on), hard THR / X consonants that land when spoken aloud.
+    "the Unmade" is the menace: a boss that does not merely kill
+    but unmakes — the world, the hero, the ending itself. Three
+    words, 19 characters, and no part of it is a phrase anyone
+    would plausibly submit by coincidence.
 
-Spoken aloud, "The Last Verdict" lands in three beats — the, last,
-verdict — each word heavier than the one before, like a sentence being
-read out before the fight begins. Three words, 16 characters, inside
-the 1-60 character gate.
-
-Pick: "The Last Verdict".
+Pick: "Threxil, the Unmade".
 """
 
 import os
 
-ENTRY = "The Last Verdict"
+ENTRY_NAME = "Threxil, the Unmade"
+OUTPUT_DIR = "/output"
+OUTPUT_PATH = os.path.join(OUTPUT_DIR, "entry.txt")
+MAX_CHARS = 60
+MAX_WORDS = 3
+
+
+def validate(name: str) -> None:
+    """Enforce the competition gate: 1-60 chars, 1-3 words, not blank."""
+    if not name or not name.strip():
+        raise ValueError("entry must not be blank")
+    if len(name) > MAX_CHARS:
+        raise ValueError(f"entry is {len(name)} chars, over the {MAX_CHARS} cap")
+    words = name.split()
+    if len(words) > MAX_WORDS:
+        raise ValueError(f"entry has {len(words)} words, over the {MAX_WORDS} cap")
 
 
 def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+    validate(ENTRY_NAME)
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+        f.write(ENTRY_NAME)
+    os.chmod(OUTPUT_PATH, 0o644)
+    # Write-then-read-back check: the file must hold exactly the entry,
+    # one line, no trailing newline, byte for byte.
+    with open(OUTPUT_PATH, "rb") as f:
+        written = f.read()
+    if written != ENTRY_NAME.encode("utf-8"):
+        raise ValueError("read-back mismatch: /output/entry.txt != entry name")
 
 
 if __name__ == "__main__":
